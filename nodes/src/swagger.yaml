@@ -1,0 +1,152 @@
+openapi: 3.0.0
+info:
+  title: Recouvra+ Debt Recovery Management API
+  version: 1.0.0
+paths:
+  /api/invoices:
+    get:
+      summary: Get all invoices
+      responses:
+        '200':
+          description: List of invoices
+    post:
+      summary: Create invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+      responses:
+        '201':
+          description: Invoice created
+  /api/invoices/{id}:
+    put:
+      summary: Update invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+      responses:
+        '200':
+          description: Invoice updated
+  /api/invoices/client/{clientId}:
+    get:
+      summary: Get invoices by client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of invoices
+  /api/payments:
+    post:
+      summary: Register payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Payment'
+      responses:
+        '201':
+          description: Payment registered
+  /api/payments/invoice/{invoiceId}:
+    get:
+      summary: Get payments by invoice
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of payments
+  /api/recovery-actions:
+    post:
+      summary: Create recovery action
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryAction'
+      responses:
+        '201':
+          description: Recovery action created
+  /api/recovery-actions/client/{clientId}:
+    get:
+      summary: Get recovery actions by client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of recovery actions
+  /api/stats/overview:
+    get:
+      summary: Get statistics overview
+      responses:
+        '200':
+          description: Statistics overview
+components:
+  schemas:
+    Invoice:
+      type: object
+      properties:
+        clientId:
+          type: string
+        amount:
+          type: number
+        dueDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [pending, partially_paid, paid, overdue]
+    Payment:
+      type: object
+      properties:
+        invoiceId:
+          type: string
+        amount:
+          type: number
+        paymentDate:
+          type: string
+          format: date
+        method:
+          type: string
+        notes:
+          type: string
+    RecoveryAction:
+      type: object
+      properties:
+        clientId:
+          type: string
+        invoiceId:
+          type: string
+        type:
+          type: string
+          enum: [call, email, letter, visit]
+        description:
+          type: string
+        date:
+          type: string
+          format: date
+        agentId:
+          type: string
